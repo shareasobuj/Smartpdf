@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPDF Studio — iLovePDF স্টাইল ওয়েব টুলবক্স</title>
+    <!-- Tailwind CSS লোড করা হচ্ছে -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Hind Siliguri এবং Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome আইকন -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- PDF-Lib ও JSZip লাইব্রেরি (ব্রাউজারেই PDF তৈরি ও মার্জ করার জন্য) -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .tool-card {
+            transition: all 0.22s ease;
+        }
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -6px rgba(225, 29, 72, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+        .drop-zone-active {
+            border-color: #e11d48 !important;
+            background-color: #fff1f2 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- টপ নেভিগেশন বার -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div onclick="showHome()" class="flex items-center gap-2.5 cursor-pointer">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-red-500 flex items-center justify-center text-white shadow-md shadow-rose-500/25">
+                    <i class="fa-solid fa-file-pdf text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900">Smart<span class="text-rose-600">PDF</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">100% ব্রাউজার প্রসেস</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="showHome()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-grid-2 mr-1 text-rose-600"></i> সব টুলস
+                </button>
+                <button onclick="toggleLang()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+                    <span id="langBtnText">English</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- মূল কন্টেন্ট এরিয়া -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+
+        <!-- হোম / টুল সিলেকশন ভিউ -->
+        <div id="homeView" class="space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 leading-tight" data-bn="সব ধরনের PDF কাজ করুন এক ক্লিকে, সম্পূর্ণ ফ্রি ও নিরাপদে" data-en="Every tool you need to work with PDFs in one place">
+                    সব ধরনের PDF কাজ করুন এক ক্লিকে, সম্পূর্ণ ফ্রি ও নিরাপদে
+                </h1>
+                <p class="text-sm sm:text-base text-slate-600" data-bn="আপনার ফাইল কোনো সার্ভারে আপলোড হয় না—সব কাজ সরাসরি আপনার ব্রাউজারেই দ্রুত সম্পন্ন হয়।" data-en="100% client-side processing in your browser. Fast, private, and free.">
+                    আপনার ফাইল কোনো সার্ভারে আপলোড হয় না—সব কাজ সরাসরি আপনার ব্রাউজারেই দ্রুত সম্পন্ন হয়।
+                </p>
+            </div>
+
+            <!-- টুল কার্ড গ্রিড -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                <!-- টুল ১: JPG/PNG থেকে PDF -->
+                <div onclick="openTool('img2pdf')" class="tool-card bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-images"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-1.5" data-bn="ছবি থেকে PDF তৈরি (JPG/PNG to PDF)" data-en="JPG / PNG to PDF">ছবি থেকে PDF তৈরি (JPG/PNG to PDF)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-bn="একাধিক ছবি সিলেক্ট করে সাজিয়ে নিন এবং এক ক্লিকে সুন্দর PDF ডকুমেন্ট তৈরি করুন।" data-en="Select multiple images, arrange order, and generate a clean PDF document.">
+                            একাধিক ছবি সিলেক্ট করে সাজিয়ে নিন এবং এক ক্লিকে সুন্দর PDF ডকুমেন্ট তৈরি করুন।
+                        </p>
+                    </div>
+                    <div class="mt-5 text-xs font-bold text-rose-600 flex items-center gap-1">
+                        <span data-bn="টুল চালু করুন" data-en="Open Tool">টুল চালু করুন</span> <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- টুল ২: একাধিক PDF একসাথে মার্জ -->
+                <div onclick="openTool('merge')" class="tool-card bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-1.5" data-bn="একাধিক PDF জোড়া দিন (Merge PDF)" data-en="Merge PDF Files">একাধিক PDF জোড়া দিন (Merge PDF)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-bn="দুই বা ততোধিক PDF ফাইল একসাথে যুক্ত করে একটি মাত্র PDF ফাইলে রূপান্তর করুন।" data-en="Combine multiple PDF files into a single unified PDF in seconds.">
+                            দুই বা ততোধিক PDF ফাইল একসাথে যুক্ত করে একটি মাত্র PDF ফাইলে রূপান্তর করুন।
+                        </p>
+                    </div>
+                    <div class="mt-5 text-xs font-bold text-amber-600 flex items-center gap-1">
+                        <span data-bn="টুল চালু করুন" data-en="Open Tool">টুল চালু করুন</span> <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- টুল ৩: PDF পেজ আলাদা বা স্প্লিট -->
+                <div onclick="openTool('split')" class="tool-card bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-scissors"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-1.5" data-bn="PDF পেজ আলাদা করুন (Split / Extract)" data-en="Split & Extract PDF Pages">PDF পেজ আলাদা করুন (Split / Extract)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-bn="বড় PDF থেকে নির্দিষ্ট পেজ রেঞ্জ (যেমন: ১-৩) বের করে নতুন PDF ফাইল তৈরি করুন।" data-en="Extract specific page ranges (e.g. 1-3) into a brand new PDF.">
+                            বড় PDF থেকে নির্দিষ্ট পেজ রেঞ্জ (যেমন: ১-৩) বের করে নতুন PDF ফাইল তৈরি করুন।
+                        </p>
+                    </div>
+                    <div class="mt-5 text-xs font-bold text-indigo-600 flex items-center gap-1">
+                        <span data-bn="টুল চালু করুন" data-en="Open Tool">টুল চালু করুন</span> <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- টুল ৪: PDF ওয়াটারমার্ক যুক্ত করুন -->
+                <div onclick="openTool('watermark')" class="tool-card bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-stamp"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-1.5" data-bn="PDF-এ ওয়াটারমার্ক দিন (Watermark)" data-en="Add Watermark to PDF">PDF-এ ওয়াটারমার্ক দিন (Watermark)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-bn="আপনার PDF-এর প্রতিটি পেজে নিজের নাম, ব্র্যান্ড বা 'CONFIDENTIAL' টেক্সট যোগ করুন।" data-en="Stamp custom text across every page of your PDF document.">
+                            আপনার PDF-এর প্রতিটি পেজে নিজের নাম, ব্র্যান্ড বা 'CONFIDENTIAL' টেক্সট যোগ করুন।
+                        </p>
+                    </div>
+                    <div class="mt-5 text-xs font-bold text-emerald-600 flex items-center gap-1">
+                        <span data-bn="টুল চালু করুন" data-en="Open Tool">টুল চালু করুন</span> <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- টুল ৫: PDF পেজ রোটেট -->
+                <div onclick="openTool('rotate')" class="tool-card bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-1.5" data-bn="PDF পেজ ঘোরান (Rotate PDF)" data-en="Rotate PDF Pages">PDF পেজ ঘোরান (Rotate PDF)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-bn="উল্টো বা বাঁকা হয়ে থাকা PDF পেজগুলো ৯০°, ১৮০° বা ২৭০° কোণে সোজা করে নিন।" data-en="Rotate PDF pages by 90, 180, or 270 degrees and save.">
+                            উল্টো বা বাঁকা হয়ে থাকা PDF পেজগুলো ৯০°, ১৮০° বা ২৭০° কোণে সোজা করে নিন।
+                        </p>
+                    </div>
+                    <div class="mt-5 text-xs font-bold text-purple-600 flex items-center gap-1">
+                        <span data-bn="টুল চালু করুন" data-en="Open Tool">টুল চালু করুন</span> <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- টুল ৬: টেক্সট থেকে PDF -->
+                <div onclick="openTool('text2pdf')" class="tool-card bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-1.5" data-bn="লেখা বা নোট থেকে PDF (Text to PDF)" data-en="Text & Notes to PDF">লেখা বা নোট থেকে PDF (Text to PDF)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-bn="যেকোনো লেখা, আবেদনপত্র বা নোট টাইপ করে সাথে সাথে পরিচ্ছন্ন PDF ফাইল তৈরি করুন।" data-en="Type or paste notes and export immediately as a clean PDF.">
+                            যেকোনো লেখা, আবেদনপত্র বা নোট টাইপ করে সাথে সাথে পরিচ্ছন্ন PDF ফাইল তৈরি করুন।
+                        </p>
+                    </div>
+                    <div class="mt-5 text-xs font-bold text-sky-600 flex items-center gap-1">
+                        <span data-bn="টুল চালু করুন" data-en="Open Tool">টুল চালু করুন</span> <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ওয়ার্কস্পেস / টুল প্রসেসিং ভিউ -->
+        <div id="workspaceView" class="hidden max-w-3xl mx-auto">
+            <button onclick="showHome()" class="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-rose-600 transition">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span data-bn="সব টুলসে ফিরে যান" data-en="Back to all tools">সব টুলসে ফিরে যান</span>
+            </button>
+
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 id="activeToolTitle" class="text-2xl font-bold text-slate-900"></h2>
+                    <p id="activeToolDesc" class="text-sm text-slate-500 mt-1"></p>
+                </div>
+
+                <!-- ডাইনামিক কন্ট্রোল এরিয়া -->
+                <div id="toolControls" class="space-y-5"></div>
+
+                <!-- স্ট্যাটাস মেসেজ বক্স -->
+                <div id="statusBox" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+                <!-- অ্যাকশন বাটন -->
+                <button id="processBtn" onclick="executeTool()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-700 hover:to-red-600 text-white font-bold text-base shadow-lg shadow-rose-500/25 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span id="processBtnText" data-bn="প্রসেস ও ডাউনলোড করুন" data-en="Process & Download">প্রসেস ও ডাউনলোড করুন</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ফুটার -->
+    <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs sm:text-sm text-slate-500">
+        <p data-bn="SmartPDF Studio — HTML, CSS ও JavaScript দিয়ে তৈরি স্মার্ট ডকুমেন্ট টুলবক্স" data-en="SmartPDF Studio — Client-side PDF & Document Toolkit built with HTML, CSS & JS">
+            SmartPDF Studio — HTML, CSS ও JavaScript দিয়ে তৈরি স্মার্ট ডকুমেন্ট টুলবক্স
+        </p>
+    </footer>
+
+    <script>
+        let currentLang = 'bn';
+        let activeTool = null;
+        let selectedFiles = [];
+
+        const toolMeta = {
+            img2pdf: {
+                titleBn: 'ছবি থেকে PDF তৈরি করুন',
+                titleEn: 'Convert Images to PDF',
+                descBn: 'একাধিক JPG বা PNG ছবি সিলেক্ট করুন। সব ছবি যুক্ত করে একটি PDF ফাইল তৈরি হবে।',
+                descEn: 'Select one or more JPG/PNG images to combine into a single PDF.',
+                accept: 'image/jpeg,image/png,image/webp',
+                multiple: true
+            },
+            merge: {
+                titleBn: 'একাধিক PDF ফাইল একসাথে জোড়া দিন',
+                titleEn: 'Merge Multiple PDFs',
+                descBn: 'কমপক্ষে ২টি PDF ফাইল সিলেক্ট করুন। সিলেক্ট করার ক্রমানুসারে ফাইলগুলো যুক্ত হবে।',
+                descEn: 'Select two or more PDF files to merge them in order.',
+                accept: 'application/pdf',
+                multiple: true
+            },
+            split: {
+                titleBn: 'PDF থেকে নির্দিষ্ট পেজ আলাদা করুন',
+                titleEn: 'Split / Extract PDF Pages',
+                descBn: 'একটি PDF ফাইল সিলেক্ট করে কোন পেজগুলো রাখতে চান তা লিখুন (যেমন: 1-3 বা 1,3,5)।',
+                descEn: 'Upload a PDF and enter page numbers/ranges to extract (e.g. 1-3 or 1,3,5).',
+                accept: 'application/pdf',
+                multiple: false,
+                extraField: 'range'
+            },
+            watermark: {
+                titleBn: 'PDF-এর প্রতিটি পেজে ওয়াটারমার্ক যুক্ত করুন',
+                titleEn: 'Add Watermark to PDF',
+                descBn: 'PDF ফাইল সিলেক্ট করে ওয়াটারমার্কের লেখা লিখুন।',
+                descEn: 'Select a PDF and enter the watermark text to stamp on every page.',
+                accept: 'application/pdf',
+                multiple: false,
+                extraField: 'watermark'
+            },
+            rotate: {
+                titleBn: 'PDF পেজ ঘোরান (Rotate)',
+                titleEn: 'Rotate PDF Pages',
+                descBn: 'PDF ফাইল সিলেক্ট করে কত ডিগ্রি ঘুরাতে চান তা নির্বাচন করুন।',
+                descEn: 'Select a PDF and choose rotation angle.',
+                accept: 'application/pdf',
+                multiple: false,
+                extraField: 'rotate'
+            },
+            text2pdf: {
+                titleBn: 'লেখা বা নোট থেকে PDF তৈরি করুন',
+                titleEn: 'Create PDF from Text',
+                descBn: 'নিচের বক্সে আপনার লেখা বা নোট লিখে PDF হিসেবে ডাউনলোড করুন।',
+                descEn: 'Write or paste your text below and export as a PDF.',
+                isTextOnly: true
+            }
+        };
+
+        function toggleLang() {
+            currentLang = currentLang === 'bn' ? 'en' : 'bn';
+            document.getElementById('langBtnText').innerText = currentLang === 'bn' ? 'English' : 'বাংলা';
+            document.querySelectorAll('[data-bn]').forEach(el => {
+                el.innerText = el.getAttribute(`data-${currentLang}`);
+            });
+            if (activeTool) renderToolWorkspace();
+        }
+
+        function showHome() {
+            activeTool = null;
+            selectedFiles = [];
+            document.getElementById('workspaceView').classList.add('hidden');
+            document.getElementById('homeView').classList.remove('hidden');
+            hideStatus();
+        }
+
+        function openTool(toolKey) {
+            activeTool = toolKey;
+            selectedFiles = [];
+            hideStatus();
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('workspaceView').classList.remove('hidden');
+            renderToolWorkspace();
+        }
+
+        function renderToolWorkspace() {
+            const meta = toolMeta[activeTool];
+            document.getElementById('activeToolTitle').innerText = currentLang === 'bn' ? meta.titleBn : meta.titleEn;
+            document.getElementById('activeToolDesc').innerText = currentLang === 'bn' ? meta.descBn : meta.descEn;
+
+            const controls = document.getElementById('toolControls');
+
+            if (meta.isTextOnly) {
+                controls.innerHTML = `
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">${currentLang === 'bn' ? 'PDF শিরোনাম' : 'Document Title'}</label>
+                        <input id="pdfDocTitle" type="text" value="My Document" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-rose-500 focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">${currentLang === 'bn' ? 'আপনার লেখা লিখুন' : 'Enter your text'}</label>
+                        <textarea id="pdfTextContent" rows="8" placeholder="${currentLang === 'bn' ? 'এখানে আপনার লেখা বা নোট লিখুন...' : 'Type or paste your content here...'}" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-rose-500 focus:outline-none text-sm"></textarea>
+                    </div>
+                `;
+                return;
+            }
+
+            let extraHtml = '';
+            if (meta.extraField === 'range') {
+                extraHtml = `
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">${currentLang === 'bn' ? 'পেজ নম্বর বা রেঞ্জ (যেমন: 1-2 অথবা 1,3)' : 'Page numbers or range (e.g. 1-2 or 1,3)'}</label>
+                        <input id="pageRangeInput" type="text" value="1" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-rose-500 focus:outline-none text-sm">
+                    </div>
+                `;
+            } else if (meta.extraField === 'watermark') {
+                extraHtml = `
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">${currentLang === 'bn' ? 'ওয়াটারমার্ক টেক্সট' : 'Watermark Text'}</label>
+                        <input id="watermarkInput" type="text" value="SMART PDF" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-rose-500 focus:outline-none text-sm">
+                    </div>
+                `;
+            } else if (meta.extraField === 'rotate') {
+                extraHtml = `
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">${currentLang === 'bn' ? 'ঘোরানোর কোণ নির্বাচন করুন' : 'Select Rotation Angle'}</label>
+                        <select id="rotateAngleSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-rose-500 focus:outline-none text-sm bg-white">
+                            <option value="90">90° (${currentLang === 'bn' ? 'ডানে' : 'Clockwise'})</option>
+                            <option value="180">180°</option>
+                            <option value="270">270° (${currentLang === 'bn' ? 'বামে' : 'Counter-clockwise'})</option>
+                        </select>
+                    </div>
+                `;
+            }
+
+            controls.innerHTML = `
+                <div id="dropZone" onclick="document.getElementById('fileInput').click()" class="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center cursor-pointer hover:border-rose-400 hover:bg-rose-50/30 transition">
+                    <input id="fileInput" type="file" accept="${meta.accept}" ${meta.multiple ? 'multiple' : ''} class="hidden" onchange="handleFileSelect(event)">
+                    <i class="fa-solid fa-cloud-arrow-up text-4xl text-rose-500 mb-3"></i>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800">${currentLang === 'bn' ? 'ফাইল সিলেক্ট করতে এখানে ক্লিক করুন বা টেনে আনুন' : 'Click to select files or drag and drop here'}</p>
+                    <p class="text-xs text-slate-500 mt-1">${meta.multiple ? (currentLang === 'bn' ? 'একাধিক ফাইল সিলেক্ট করা যাবে' : 'Multiple files supported') : (currentLang === 'bn' ? 'একটি ফাইল সিলেক্ট করুন' : 'Single file supported')}</p>
+                </div>
+                <ul id="fileListPreview" class="space-y-2"></ul>
+                ${extraHtml}
+            `;
+
+            const dropZone = document.getElementById('dropZone');
+            dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drop-zone-active'); });
+            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-zone-active'));
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drop-zone-active');
+                addFiles(Array.from(e.dataTransfer.files));
+            });
+        }
+
+        function handleFileSelect(e) {
+            addFiles(Array.from(e.target.files));
+        }
+
+        function addFiles(files) {
+            const meta = toolMeta[activeTool];
+            if (!meta.multiple) {
+                selectedFiles = files.slice(0, 1);
+            } else {
+                selectedFiles = [...selectedFiles, ...files];
+            }
+            renderFileList();
+        }
+
+        function renderFileList() {
+            const ul = document.getElementById('fileListPreview');
+            if (!ul) return;
+            ul.innerHTML = selectedFiles.map((f, idx) => `
+                <li class="flex items-center justify-between bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-xl text-sm">
+                    <span class="truncate font-medium text-slate-700"><i class="fa-regular fa-file mr-2 text-rose-500"></i>${escapeHtml(f.name)}</span>
+                    <button onclick="removeFile(${idx})" class="text-slate-400 hover:text-rose-600 ml-3">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        function removeFile(idx) {
+            selectedFiles.splice(idx, 1);
+            renderFileList();
+        }
+
+        async function executeTool() {
+            hideStatus();
+            const { PDFDocument, rgb, StandardFonts, degrees } = PDFLib;
+
+            try {
+                if (activeTool === 'text2pdf') {
+                    const title = document.getElementById('pdfDocTitle').value.trim() || 'Document';
+                    const content = document.getElementById('pdfTextContent').value.trim();
+                    if (!content) {
+                        showStatus(currentLang === 'bn' ? 'অনুগ্রহ করে কিছু লেখা লিখুন।' : 'Please enter some text first.', 'error');
+                        return;
+                    }
+
+                    const pdfDoc = await PDFDocument.create();
+                    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+                    const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+                    let page = pdfDoc.addPage([595.28, 841.89]); // A4 সাইজ
+                    let y = 790;
+                    page.drawText(title, { x: 50, y, size: 18, font: boldFont, color: rgb(0.1, 0.1, 0.2) });
+                    y -= 35;
+
+                    const lines = wrapTextLines(content, 85);
+                    for (const line of lines) {
+                        if (y < 60) {
+                            page = pdfDoc.addPage([595.28, 841.89]);
+                            y = 790;
+                        }
+                        // PDF StandardFonts শুধুমাত্র ASCII সাপোর্ট করে, তাই নন-ASCII থাকলে সেফ ফলব্যাক
+                        const safeLine = line.replace(/[^\x20-\x7E]/g, '?');
+                        page.drawText(safeLine, { x: 50, y, size: 12, font, color: rgb(0.15, 0.15, 0.15) });
+                        y -= 20;
+                    }
+
+                    const bytes = await pdfDoc.save();
+                    downloadBlob(bytes, `${title.replace(/\s+/g, '_')}.pdf`, 'application/pdf');
+                    showStatus(currentLang === 'bn' ? 'PDF সফলভাবে তৈরি ও ডাউনলোড হয়েছে!' : 'PDF created and downloaded!', 'success');
+                    return;
+                }
+
+                if (selectedFiles.length === 0) {
+                    showStatus(currentLang === 'bn' ? 'আগে অন্তত একটি ফাইল সিলেক্ট করুন।' : 'Please select at least one file first.', 'error');
+                    return;
+                }
+
+                if (activeTool === 'img2pdf') {
+                    const pdfDoc = await PDFDocument.create();
+                    for (const file of selectedFiles) {
+                        const arrayBuffer = await file.arrayBuffer();
+                        const bytes = new Uint8Array(arrayBuffer);
+                        let image;
+                        if (file.type === 'image/png') {
+                            image = await pdfDoc.embedPng(bytes);
+                        } else {
+                            image = await pdfDoc.embedJpg(bytes);
+                        }
+                        const page = pdfDoc.addPage([image.width, image.height]);
+                        page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+                    }
+                    const pdfBytes = await pdfDoc.save();
+                    downloadBlob(pdfBytes, 'Images-to-SmartPDF.pdf', 'application/pdf');
+                    showStatus(currentLang === 'bn' ? 'সব ছবি নিয়ে PDF তৈরি হয়ে গেছে!' : 'Images converted to PDF!', 'success');
+                    return;
+                }
+
+                if (activeTool === 'merge') {
+                    if (selectedFiles.length < 2) {
+                        showStatus(currentLang === 'bn' ? 'মার্জ করার জন্য কমপক্ষে ২টি PDF ফাইল সিলেক্ট করুন।' : 'Select at least 2 PDFs to merge.', 'error');
+                        return;
+                    }
+                    const mergedPdf = await PDFDocument.create();
+                    for (const file of selectedFiles) {
+                        const buf = await file.arrayBuffer();
+                        const srcPdf = await PDFDocument.load(buf);
+                        const copiedPages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
+                        copiedPages.forEach(p => mergedPdf.addPage(p));
+                    }
+                    const mergedBytes = await mergedPdf.save();
+                    downloadBlob(mergedBytes, 'Merged-SmartPDF.pdf', 'application/pdf');
+                    showStatus(currentLang === 'bn' ? 'PDF ফাইলগুলো সফলভাবে জোড়া দেওয়া হয়েছে!' : 'PDFs merged successfully!', 'success');
+                    return;
+                }
+
+                // সিঙ্গেল PDF অপারেশন (Split, Watermark, Rotate)
+                const srcBuffer = await selectedFiles[0].arrayBuffer();
+                const srcPdf = await PDFDocument.load(srcBuffer);
+                const totalPages = srcPdf.getPageCount();
+
+                if (activeTool === 'split') {
+                    const rangeStr = document.getElementById('pageRangeInput').value.trim();
+                    const pageIndices = parsePageRange(rangeStr, totalPages);
+                    if (pageIndices.length === 0) {
+                        showStatus(currentLang === 'bn' ? `সঠিক পেজ নম্বর দিন (মোট পেজ: ${totalPages})।` : `Enter valid page numbers (Total pages: ${totalPages}).`, 'error');
+                        return;
+                    }
+                    const newPdf = await PDFDocument.create();
+                    const pages = await newPdf.copyPages(srcPdf, pageIndices);
+                    pages.forEach(p => newPdf.addPage(p));
+                    const bytes = await newPdf.save();
+                    downloadBlob(bytes, 'Extracted-Pages.pdf', 'application/pdf');
+                    showStatus(currentLang === 'bn' ? 'নির্বাচিত পেজগুলো আলাদা করে ডাউনলোড করা হয়েছে!' : 'Selected pages extracted!', 'success');
+                } else if (activeTool === 'watermark') {
+                    const wmText = (document.getElementById('watermarkInput').value.trim() || 'SMART PDF').replace(/[^\x20-\x7E]/g, 'WATERMARK');
+                    const font = await srcPdf.embedFont(StandardFonts.HelveticaBold);
+                    srcPdf.getPages().forEach(page => {
+                        const { width, height } = page.getSize();
+                        page.drawText(wmText, {
+                            x: width / 4,
+                            y: height / 2,
+                            size: 36,
+                            font,
+                            color: rgb(0.88, 0.11, 0.28),
+                            opacity: 0.25,
+                            rotate: degrees(35)
+                        });
+                    });
+                    const bytes = await srcPdf.save();
+                    downloadBlob(bytes, 'Watermarked-SmartPDF.pdf', 'application/pdf');
+                    showStatus(currentLang === 'bn' ? 'ওয়াটারমার্ক যুক্ত PDF ডাউনলোড হয়েছে!' : 'Watermark added and downloaded!', 'success');
+                } else if (activeTool === 'rotate') {
+                    const angle = parseInt(document.getElementById('rotateAngleSelect').value, 10);
+                    srcPdf.getPages().forEach(page => {
+                        const currentRot = page.getRotation().angle;
+                        page.setRotation(degrees((currentRot + angle) % 360));
+                    });
+                    const bytes = await srcPdf.save();
+                    downloadBlob(bytes, 'Rotated-SmartPDF.pdf', 'application/pdf');
+                    showStatus(currentLang === 'bn' ? 'PDF পেজ সফলভাবে ঘোরানো হয়েছে!' : 'PDF pages rotated!', 'success');
+                }
+
+            } catch (err) {
+                showStatus(currentLang === 'bn' ? `ফাইল প্রসেস করতে সমস্যা হয়েছে: ${err.message}` : `Error processing file: ${err.message}`, 'error');
+            }
+        }
+
+        function parsePageRange(str, maxPages) {
+            const set = new Set();
+            const parts = str.split(',');
+            for (const part of parts) {
+                const trimmed = part.trim();
+                if (trimmed.includes('-')) {
+                    const [start, end] = trimmed.split('-').map(n => parseInt(n.trim(), 10));
+                    if (!isNaN(start) && !isNaN(end)) {
+                        for (let i = Math.min(start, end); i <= Math.max(start, end); i++) {
+                            if (i >= 1 && i <= maxPages) set.add(i - 1);
+                        }
+                    }
+                } else {
+                    const num = parseInt(trimmed, 10);
+                    if (!isNaN(num) && num >= 1 && num <= maxPages) {
+                        set.add(num - 1);
+                    }
+                }
+            }
+            return Array.from(set).sort((a, b) => a - b);
+        }
+
+        function wrapTextLines(text, maxChars) {
+            const paragraphs = text.split('\n');
+            const lines = [];
+            for (const p of paragraphs) {
+                if (!p.trim()) { lines.push(''); continue; }
+                const words = p.split(/\s+/);
+                let current = '';
+                for (const w of words) {
+                    if ((current + ' ' + w).trim().length <= maxChars) {
+                        current = (current + ' ' + w).trim();
+                    } else {
+                        if (current) lines.push(current);
+                        current = w;
+                    }
+                }
+                if (current) lines.push(current);
+            }
+            return lines;
+        }
+
+        function downloadBlob(bytes, filename, mimeType) {
+            const blob = new Blob([bytes], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function showStatus(msg, type) {
+            const box = document.getElementById('statusBox');
+            box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-rose-50', 'text-rose-700', 'border-rose-200');
+            box.classList.add('border');
+            if (type === 'success') {
+                box.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+            } else {
+                box.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+            }
+            box.innerText = msg;
+        }
+
+        function hideStatus() {
+            const box = document.getElementById('statusBox');
+            if (box) box.classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+    </script>
+</body>
+</html>
